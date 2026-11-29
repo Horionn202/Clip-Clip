@@ -1,0 +1,79 @@
+name: Release Windows
+
+# Publica el instalador en GitHub Releases al subir un tag vX.Y.Z (p. ej. v0.2.0).
+# Ejecución manual: desde una rama sólo construye y deja el instalador como artefacto del workflow;
+# lanzada sobre un tag, además publica la Release.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      # electron-builder no publica nada por su cuenta: la Release la crea el paso «gh release».
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Comprobar que el tag coincide con la versión de package.json
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ("v$v" -ne "${{ github.ref_name }}") { throw "El tag ${{ github.ref_name }} no coincide con la versión v$v de package.json" }
+
+      # Los iconos (build/icon.ico) se generan desde el logo con FFmpeg.
+      - name: Instalar FFmpeg
+        run: choco install ffmpeg -y --no-progress
+
+      - run: npm ci
+      - run: npm run typecheck
+
+      - name: Construir el instalador
+        run: |
+          npm run build
+          npx electron-builder --win nsis --x64 --publish never
+
+      - name: Calcular SHA-256
+        id: sums
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $exe = "release/Clip-Clip-Setup-$v.exe"
+          if (-not (Test-Path $exe)) { throw "No se generó $exe" }
+          $h = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          "$h  Clip-Clip-Setup-$v.exe" | Out-File -Encoding ascii release/SHA256SUMS.txt
+          Get-Content release/SHA256SUMS.txt
+          "exe=$exe" >> $env:GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: clip-clip-windows
+          path: |
+            ${{ steps.sums.outputs.exe }}
+            release/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Publicar la Release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${{ github.ref_name }}" "${{ steps.sums.outputs.exe }}" release/SHA256SUMS.txt `
+            --title "Clip Clip ${{ github.ref_name }}" --generate-notes --verify-tag
