@@ -21,8 +21,8 @@ Descarga el instalador `.exe` desde la última versión. No necesitas descargar 
 5. Abre Clip Clip desde el acceso directo del escritorio o del menú Inicio.
 
 - **Versiones anteriores:** [historial de versiones](https://github.com/Horionn202/Clip-Clip/releases).
-- **Usuarios avanzados:** cada Release incluye `SHA256SUMS.txt`. Para comprobar el instalador en PowerShell: `Get-FileHash .Clip-Clip-Setup-<versión>.exe -Algorithm SHA256`. El resultado debe coincidir con el de ese archivo.
-- **Tus datos son locales:** los clips, el historial y los ajustes se guardan en tu equipo (`%APPDATA%Clip Clip`). Al actualizar se conservan, y al desinstalar no se borran.
+- **Usuarios avanzados:** cada Release incluye `SHA256SUMS.txt`. Para comprobar el instalador en PowerShell: `Get-FileHash .\Clip-Clip-Setup-<versión>.exe -Algorithm SHA256`. El resultado debe coincidir con el de ese archivo.
+- **Tus datos son locales:** los clips, el historial y los ajustes se guardan en tu equipo (`%APPDATA%\Clip Clip`). Al actualizar se conservan, y al desinstalar no se borran.
 - La app usa herramientas externas (Ollama, FFmpeg, yt-dlp, Whisper). En el primer inicio, **Configuración → Diagnóstico** comprueba cuáles faltan y explica cómo instalarlas (ver «Requisitos»).
 
 > Para publicar una versión nueva (mantenedores), ver «Publicar una versión» al final de este README.
