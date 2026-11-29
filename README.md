@@ -2,6 +2,31 @@
 
 # Clip Clip (escritorio, Windows)
 
+<p align="center">
+  <a href="https://github.com/Horionn202/Clip-Clip/releases/latest"><img src="https://img.shields.io/badge/Descargar_Clip_Clip-para_Windows-00c285?style=for-the-badge&logo=windows&logoColor=white" alt="Descargar Clip Clip para Windows" /></a>
+  <br />
+  <a href="https://github.com/Horionn202/Clip-Clip/releases/latest"><img src="https://img.shields.io/github/v/release/Horionn202/Clip-Clip?label=%C3%BAltima%20versi%C3%B3n" alt="Última versión" /></a>
+</p>
+
+## Descargar Clip Clip
+
+### [⬇ Descargar Clip Clip para Windows](https://github.com/Horionn202/Clip-Clip/releases/latest)
+
+Descarga el instalador `.exe` desde la última versión. No necesitas descargar el código ni instalar Node, Python o Git.
+
+1. Abre la [página de la última versión](https://github.com/Horionn202/Clip-Clip/releases/latest).
+2. En **Assets**, descarga `Clip-Clip-Setup-<versión>.exe`.
+3. Ejecuta el instalador.
+4. Si Windows muestra **SmartScreen** («Windows protegió su PC») por ser una aplicación nueva, comprueba que el archivo viene de la Release oficial de este repositorio (`github.com/Horionn202/Clip-Clip/releases`) antes de pulsar «Más información → Ejecutar de todas formas».
+5. Abre Clip Clip desde el acceso directo del escritorio o del menú Inicio.
+
+- **Versiones anteriores:** [historial de versiones](https://github.com/Horionn202/Clip-Clip/releases).
+- **Usuarios avanzados:** cada Release incluye `SHA256SUMS.txt`. Para comprobar el instalador en PowerShell: `Get-FileHash .Clip-Clip-Setup-<versión>.exe -Algorithm SHA256`. El resultado debe coincidir con el de ese archivo.
+- **Tus datos son locales:** los clips, el historial y los ajustes se guardan en tu equipo (`%APPDATA%Clip Clip`). Al actualizar se conservan, y al desinstalar no se borran.
+- La app usa herramientas externas (Ollama, FFmpeg, yt-dlp, Whisper). En el primer inicio, **Configuración → Diagnóstico** comprueba cuáles faltan y explica cómo instalarlas (ver «Requisitos»).
+
+> Para publicar una versión nueva (mantenedores), ver «Publicar una versión» al final de este README.
+
 > Antes se llamaba **ClipsVirales**. Al actualizar, tus datos se trasladan solos (ver «Migración desde ClipsVirales»).
 
 Aplicación de escritorio que, a partir de la URL de un vídeo **que tengas derecho a usar**, genera de 1 a 20 clips verticales 9:16 con subtítulos para TikTok, Reels y YouTube Shorts. **Todo se ejecuta en tu equipo**: descarga, transcripción, IA, render, historial y logs. Sin nube, sin APIs de pago y sin bases de datos remotas.
@@ -320,3 +345,18 @@ Sólo actúa dentro de `<repo>/release`: no toca código fuente, `node_modules`,
 
 ## Uso responsable
 Procesa sólo contenido propio o con permiso, respeta los términos de cada plataforma y atribuye a los autores. La política completa está en la app (sección «Uso responsable»).
+
+## Publicar una versión
+
+Los instaladores **no** se suben al repositorio: sólo existen como assets de GitHub Releases.
+
+1. Sube la versión en `package.json` (p. ej. `npm version 0.2.0 --no-git-tag-version`), haz commit y mergea a `master`.
+2. Crea y sube el tag con la misma versión:
+   ```powershell
+   git tag v0.2.0
+   git push origin v0.2.0
+   ```
+3. El workflow [`.github/workflows/release.yml`](.github/workflows/release.yml) construye en `windows-latest` (`npm ci`, typecheck, build y electron-builder), calcula `SHA256SUMS.txt` y crea la Release con `Clip-Clip-Setup-<versión>.exe` y `SHA256SUMS.txt`. Si el tag no coincide con la versión de `package.json`, falla sin publicar nada.
+4. Enlace para compartir: https://github.com/Horionn202/Clip-Clip/releases/latest
+
+Si lanzas el workflow a mano desde una rama, sólo construye el instalador y lo deja como artefacto del workflow, sin crear ninguna Release.

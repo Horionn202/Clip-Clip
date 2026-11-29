@@ -1,7 +1,7 @@
 {
   "name": "clip-clip-desktop",
   "productName": "Clip Clip",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Clip Clip: genera clips verticales localmente a partir de vídeos autorizados (Electron + React + Ollama).",
   "main": "dist-electron/main/main.js",
   "private": true,
@@ -52,7 +52,12 @@
       "dist/**/*",
       "dist-electron/**/*",
       "package.json",
-      "!**/*.map"
+      "!**/*.map",
+      "!**/node_modules/**/src/**",
+      "!**/*.d.ts",
+      "!**/*.d.cts",
+      "!**/*.d.mts",
+      "!**/*.md"
     ],
     "extraResources": [
       {
